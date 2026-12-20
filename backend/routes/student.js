@@ -1,0 +1,16 @@
+const router = require('express').Router();
+const { protect, authorize } = require('../middleware/auth');
+const upload = require('../middleware/upload');
+const c = require('../controllers/studentController');
+router.use(protect, authorize('student'));
+router.post('/resume', (req, res, next) => upload.resume(req, res, (err) => err ? next(err) : next()), c.uploadResume);
+router.post('/jobs/:id/apply', c.applyJob);
+router.post('/internships/:id/apply', c.applyInternship);
+router.post('/training/:id/register', c.registerTraining);
+router.get('/applications', c.myApplications);
+router.get('/registrations', c.myRegistrations);
+router.get('/saved', c.savedJobs);
+router.post('/saved/:id', c.saveJob);
+router.delete('/saved/:id', c.unsaveJob);
+router.get('/interviews', c.interviews);
+module.exports = router;

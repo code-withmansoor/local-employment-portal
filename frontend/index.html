@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home</title>
+<link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css"><link rel="stylesheet" href="/vendor/icons/bootstrap-icons.min.css"><link rel="stylesheet" href="/css/style.css">
+</head><body>
+<div id="site-nav"></div>
+
+<section class="hero"><div class="container"><div class="row align-items-center g-4"><div class="col-lg-7">
+<span class="badge text-bg-primary mb-3">Local jobs &middot; Internships &middot; Skill training</span>
+<h1 class="display-5 mb-3">Build your career with opportunities near you</h1>
+<p class="lead text-muted mb-4">One platform connecting students, job seekers, companies and training institutes in your community.</p>
+<form id="heroSearch" class="search-box"><div class="row g-0 align-items-center">
+<div class="col-md"><input class="form-control" name="q" placeholder="Job title or keyword"></div>
+<div class="col-md"><input class="form-control" name="location" placeholder="Location"></div>
+<div class="col-md"><input class="form-control" name="skills" placeholder="Skills (e.g. html, plc)"></div>
+<div class="col-md-auto p-1"><button class="btn btn-primary btn-lg w-100"><i class="bi bi-search"></i> Search</button></div></div></form>
+<div class="mt-3 small text-muted">Popular: <a href="/jobs.html?skills=javascript">JavaScript</a> &middot; <a href="/jobs.html?q=technician">Technician</a> &middot; <a href="/training.html?fee=free">Free training</a></div>
+</div><div class="col-lg-5 d-none d-lg-block"><div class="row g-3" id="heroStats"></div></div></div></div></section>
+
+<section class="section pb-0"><div class="container"><div class="d-flex justify-content-between align-items-end mb-3"><div><h2 class="h4 section-title mb-1">Explore by career path</h2><div class="section-sub">Start with the skills and opportunities that interest you</div></div></div>
+<div class="row g-3">
+<div class="col-6 col-lg-3"><a class="category-card" href="/jobs.html?skills=technology"><span class="category-icon"><i class="bi bi-laptop"></i></span><span><strong>Technology</strong><small>Digital &amp; IT roles</small></span></a></div>
+<div class="col-6 col-lg-3"><a class="category-card" href="/jobs.html?skills=business"><span class="category-icon"><i class="bi bi-graph-up-arrow"></i></span><span><strong>Business</strong><small>Operations &amp; sales</small></span></a></div>
+<div class="col-6 col-lg-3"><a class="category-card" href="/jobs.html?skills=skilled%20trades"><span class="category-icon"><i class="bi bi-tools"></i></span><span><strong>Skilled trades</strong><small>Technical careers</small></span></a></div>
+<div class="col-6 col-lg-3"><a class="category-card" href="/training.html"><span class="category-icon"><i class="bi bi-mortarboard"></i></span><span><strong>Learning</strong><small>Build new skills</small></span></a></div>
+</div></div></section>
+
+<section class="section"><div class="container"><div class="d-flex justify-content-between align-items-end mb-3"><div><h2 class="h4 section-title mb-0">Featured job opportunities</h2><div class="section-sub">Latest openings from verified companies</div></div><a href="/jobs.html" class="btn btn-outline-primary btn-sm">View all jobs</a></div><div id="homeJobs" class="row g-3"></div></div></section>
+<section class="section bg-white border-top border-bottom"><div class="container"><div class="d-flex justify-content-between align-items-end mb-3"><div><h2 class="h4 section-title mb-0">Latest internships</h2><div class="section-sub">Start your career with hands-on experience</div></div><a href="/internships.html" class="btn btn-outline-primary btn-sm">All internships</a></div><div id="homeInterns" class="row g-3"></div></div></section>
+<section class="section"><div class="container"><div class="d-flex justify-content-between align-items-end mb-3"><div><h2 class="h4 section-title mb-0">Popular training programs</h2><div class="section-sub">Upskill with free and paid courses</div></div><a href="/training.html" class="btn btn-outline-primary btn-sm">All programs</a></div><div id="homeTraining" class="row g-3"></div></div></section>
+<section class="section bg-white border-top border-bottom"><div class="container"><div class="d-flex justify-content-between align-items-end mb-3"><div><h2 class="h4 section-title mb-0">Featured companies</h2></div><a href="/companies.html" class="btn btn-outline-primary btn-sm">All companies</a></div><div id="homeCompanies" class="row g-3"></div></div></section>
+<section class="section"><div class="container"><div class="d-flex justify-content-between align-items-end mb-3"><div><h2 class="h4 section-title mb-0">Campus placement opportunities</h2></div><a href="/campus.html" class="btn btn-outline-primary btn-sm">All drives</a></div><div id="homeCampus" class="row g-3"></div></div></section>
+<section class="section bg-white border-top border-bottom"><div class="container"><div class="text-center mb-4"><h2 class="h4 section-title">How it works</h2></div><div class="row g-4 text-center">
+<div class="col-md-3"><div class="step-num">1</div><h6>Create your account</h6><p class="small text-muted">Register as a student, company or training institute.</p></div>
+<div class="col-md-3"><div class="step-num">2</div><h6>Build your profile</h6><p class="small text-muted">Add skills, education and upload your resume.</p></div>
+<div class="col-md-3"><div class="step-num">3</div><h6>Search &amp; apply</h6><p class="small text-muted">Find jobs, internships and courses near you.</p></div>
+<div class="col-md-3"><div class="step-num">4</div><h6>Get hired</h6><p class="small text-muted">Track status and attend interviews.</p></div></div></div></section>
+<section class="section"><div class="container"><div class="row g-3 text-center" id="statsRow"></div></div></section>
+<section class="pb-5"><div class="container"><div class="cta-band"><div class="row align-items-center g-3"><div class="col-lg-8"><h3 class="h4">Ready to get started?</h3><p class="mb-0 opacity-75">Choose how you want to use the portal.</p></div>
+<div class="col-lg-4 text-lg-end"><a class="btn btn-light me-2 mb-2" href="/register.html?role=student">I am a student</a><a class="btn btn-outline-light me-2 mb-2" href="/register.html?role=ceo">I hire</a><a class="btn btn-outline-light mb-2" href="/register.html?role=institute">I train</a></div></div></div></div></section>
+<div id="site-footer"></div>
+<script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script><script src="/js/app.js"></script>
+<script src="/js/cards.js"></script><script src="/js/home.js"></script></body></html>
