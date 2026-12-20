@@ -10,7 +10,7 @@ module.exports = {
   port: process.env.PORT || 5000,
   jwtSecret: process.env.JWT_SECRET,
   jwtExpires: process.env.JWT_EXPIRES_IN || '7d',
-  clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:' + (process.env.PORT || 5000),
+  clientOrigin: process.env.CLIENT_ORIGIN || (!isProd ? 'http://localhost:' + (process.env.PORT || 5000) : false),
   supabaseUrl: process.env.SUPABASE_URL,
   supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY
 };

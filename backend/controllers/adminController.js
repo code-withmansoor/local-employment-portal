@@ -8,17 +8,17 @@ async function count(table, filters = {}) {
   for (const [field, value] of Object.entries(filters)) query = query.eq(field, value);
   const result = await query; if (result.error) unwrap(result); return result.count || 0;
 }
-async function loadByIds(table, ids) {
-  return ids.length ? unwrap(await client().from(table).select('*').in('id', ids)) : [];
+async function loadByIds(table, ids, columns = '*') {
+  return ids.length ? unwrap(await client().from(table).select(columns).in('id', ids)) : [];
 }
 
 exports.stats = asyncHandler(async (req, res) => {
   const [users, students, ceos, hrs, institutes, companies, pendingCompanies, pendingInstitutes, jobs, pendingJobs,
-    internships, training, drives, applications, openReports, blocked, pendingInternships, pendingTraining, pendingDrives, grouped] = await Promise.all([
+    internships, training, drives, applications, internshipApplications, openReports, blocked, pendingInternships, pendingTraining, pendingDrives, grouped] = await Promise.all([
     count(TABLE.User), count(TABLE.User, { role: 'student' }), count(TABLE.User, { role: 'ceo' }), count(TABLE.User, { role: 'hr' }),
     count(TABLE.TrainingInstitute), count(TABLE.Company), count(TABLE.Company, { verification: 'pending' }),
     count(TABLE.TrainingInstitute, { verification: 'pending' }), count(TABLE.Job), count(TABLE.Job, { approval: 'pending' }),
-    count(TABLE.Internship), count(TABLE.TrainingProgram), count(TABLE.CampusDrive), count(TABLE.JobApplication),
+    count(TABLE.Internship), count(TABLE.TrainingProgram), count(TABLE.CampusDrive), count(TABLE.JobApplication), count(TABLE.InternshipApplication),
     count(TABLE.Report, { status: 'open' }), count(TABLE.User, { isBlocked: true }), count(TABLE.Internship, { approval: 'pending' }),
     count(TABLE.TrainingProgram, { approval: 'pending' }), count(TABLE.CampusDrive, { approval: 'pending' }),
     client().from(TABLE.JobApplication).select('status')
@@ -28,7 +28,7 @@ exports.stats = asyncHandler(async (req, res) => {
   grouped.data.forEach(row => applicationCounts.set(row.status, (applicationCounts.get(row.status) || 0) + 1));
   const applicationsByStatus = [...applicationCounts].map(([status, n]) => ({ _id: status, n }));
   res.json({ stats: { users, students, ceos, hrs, institutes, companies, pendingCompanies, pendingInstitutes, jobs, pendingJobs,
-    internships, training, drives, applications, openReports, blockedUsers: blocked, pendingInternships, pendingTraining, pendingDrives },
+    internships, training, drives, applications: applications + internshipApplications, openReports, blockedUsers: blocked, pendingInternships, pendingTraining, pendingDrives },
   applicationsByStatus });
 });
 
@@ -41,8 +41,8 @@ exports.users = asyncHandler(async (req, res) => {
   }
   const users = unwrap(await query);
   const [companies, institutes] = await Promise.all([
-    loadByIds(TABLE.Company, [...new Set(users.map(u => u.company).filter(Boolean))]),
-    loadByIds(TABLE.TrainingInstitute, [...new Set(users.map(u => u.institute).filter(Boolean))])
+    loadByIds(TABLE.Company, [...new Set(users.map(u => u.company).filter(Boolean))], 'id,name'),
+    loadByIds(TABLE.TrainingInstitute, [...new Set(users.map(u => u.institute).filter(Boolean))], 'id,name')
   ]);
   const companyMap = new Map(companies.map(row => [row.id, row.name])), instituteMap = new Map(institutes.map(row => [row.id, row.name]));
   res.json({ items: users.map(u => ({ _id: u.id, name: u.name, email: u.email, role: u.role, phone: u.phone,
@@ -90,7 +90,7 @@ const RESOURCES = {
 async function attachJoins(rows, joins) {
   const result = apiRows(rows);
   for (const [field, [table, columns]] of Object.entries(joins)) {
-    const records = await loadByIds(table, [...new Set(rows.map(row => row[field]).filter(Boolean))]);
+    const records = await loadByIds(table, [...new Set(rows.map(row => row[field]).filter(Boolean))], 'id,' + columns);
     const map = new Map(records.map(row => [row.id, Object.fromEntries(columns.split(',').map(col => [col, row[col]]).concat([['_id', row.id]]))]));
     result.forEach(row => { row[field] = map.get(row[field]) || null; });
   }

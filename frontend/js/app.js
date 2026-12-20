@@ -63,7 +63,11 @@
         link('training.html', 'Training') + link("campus.html", "Campus") + link('companies.html', 'Companies') + link('about.html', 'About') + link('contact.html', 'Contact') +
         '</ul><div class="d-flex align-items-center">' + right + '</div></div></div></nav>';
       const lo = document.getElementById('navLogout');
-      if (lo) lo.onclick = async () => { await api('/auth/logout', { method: 'POST' }); location.href = '/login.html'; };
+      if (lo) lo.onclick = async () => {
+        lo.disabled = true;
+        try { await api('/auth/logout', { method: 'POST' }); location.href = '/login.html'; }
+        catch (e) { toast(e.message, 'error'); lo.disabled = false; }
+      };
     }
     if (foot) foot.innerHTML = '<footer class="site-footer"><div class="container"><div class="row g-4"><div class="col-md-4"><h6>' + esc(settings.siteName) + '</h6><p class="small">' + esc(settings.tagline) +
       '</p></div><div class="col-6 col-md-2"><h6>Explore</h6><ul class="list-unstyled small"><li><a href="/jobs.html">Jobs</a></li><li><a href="/internships.html">Internships</a></li><li><a href="/training.html">Training</a></li><li><a href="/campus.html">Campus Placements</a></li></ul></div>' +

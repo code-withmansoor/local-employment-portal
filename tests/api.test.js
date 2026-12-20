@@ -191,7 +191,12 @@ test('internships and training registration', async () => {
   await S.admin.req('PATCH', '/api/admin/internships/' + S.intern + '/status', { status: 'approved' });
   assert.equal((await jar().req('GET', '/api/public/internships')).body.total, 1);
   assert.equal((await S.student.req('POST', '/api/student/internships/' + S.intern + '/apply', {})).status, 201);
-  assert.equal((await S.ceo.req('GET', '/api/company/applications?type=internship')).body.items.length, 1);
+  const internshipApplication = (await S.ceo.req('GET', '/api/company/applications?type=internship')).body.items[0];
+  assert.ok(internshipApplication);
+  assert.equal((await S.ceo.req('PATCH', '/api/company/applications/internship/' + internshipApplication._id, { status: 'selected' })).status, 200);
+  r = await S.ceo.req('GET', '/api/company/stats');
+  assert.equal(r.body.stats.totalApplications, 2);
+  assert.equal(r.body.stats.selected, 2);
 
   r = await S.inst.req('POST', '/api/institute/training', { title: 'Tailoring', description: 'Learn tailoring', durationWeeks: 6, fee: 0, seats: 1, location: 'Mysuru', registrationDeadline: day(7), programType: 'vocational' });
   assert.equal(r.status, 201); S.train = r.body.item._id;
@@ -216,7 +221,7 @@ test('campus drive CRUD and public listing', async () => {
 });
 
 test('admin: stats, users, block, reports, categories, settings, roles, delete', async () => {
-  let r = await S.admin.req('GET', '/api/admin/stats'); assert.ok(r.body.stats.users >= 7);
+  let r = await S.admin.req('GET', '/api/admin/stats'); assert.ok(r.body.stats.users >= 7); assert.equal(r.body.stats.applications, 2);
   r = await S.admin.req('GET', '/api/admin/users?role=student'); assert.equal(r.body.items.length, 2);
   const s2 = r.body.items.find(u => u.email === 'stu2@t.com');
   assert.equal((await S.admin.req('PATCH', '/api/admin/users/' + s2._id + '/block', { blocked: true })).status, 200);

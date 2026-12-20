@@ -148,7 +148,12 @@
       '</nav><div class="mt-auto p-3 small border-top border-secondary"><a class="text-decoration-none text-light" href="/"><i class="bi bi-globe me-1"></i> View website</a></div>';
     document.getElementById('who').innerHTML = '<span class="text-muted me-2 d-none d-sm-inline">' + esc(user.name) + ' <span class="badge text-bg-light border">' + esc(cfg.roleLabel) + '</span></span>';
     document.getElementById('toggleSide').onclick = () => side.classList.toggle('open');
-    document.getElementById('logoutBtn').onclick = async () => { await api('/auth/logout', { method: 'POST' }); location.href = '/login.html'; };
+    const logoutBtn = document.getElementById('logoutBtn');
+    logoutBtn.onclick = async () => {
+      logoutBtn.disabled = true;
+      try { await api('/auth/logout', { method: 'POST' }); location.href = '/login.html'; }
+      catch (err) { toast(err.message, 'error'); logoutBtn.disabled = false; }
+    };
     side.addEventListener('click', (e) => { if (e.target.closest('a[data-id]')) side.classList.remove('open'); });
   }
   async function refreshUnread() {

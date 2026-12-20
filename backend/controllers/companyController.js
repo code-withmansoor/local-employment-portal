@@ -7,7 +7,9 @@ const TABLE = require('../models');
 const { client, unwrap, apiRow, apiRows, insert, update } = require('../services/db');
 const { pick, notify } = require('../services/helpers');
 const scope = req => ({ company: req.company._id });
-const getRows = (table, field, ids) => ids.length ? client().from(table).select('*').in(field, ids).then(unwrap) : Promise.resolve([]);
+const getRows = (table, field, ids, columns = '*') => ids.length
+  ? client().from(table).select(columns).in(field, ids).then(unwrap)
+  : Promise.resolve([]);
 
 exports.jobs = crud(TABLE.Job, { scope, arrays: ['skills'], fields: ['title', 'description', 'category', 'qualification', 'experience', 'jobType',
   'salaryMin', 'salaryMax', 'vacancies', 'location', 'deadline', 'contactDetails', 'applicationInstructions', 'eligibility', 'status'] });
@@ -33,23 +35,26 @@ exports.uploadLogo = asyncHandler(async (req, res) => {
 
 exports.stats = asyncHandler(async (req, res) => {
   const company = req.company._id;
-  const [jobs, activeJobs, vacancyRows, apps, shortlisted, selected, internships, training, drives, internshipApps] = await Promise.all([
+  const [jobs, activeJobs, vacancyRows, apps, shortlisted, internshipShortlisted, selected, internshipSelected, internships, training, drives, internshipApps] = await Promise.all([
     client().from(TABLE.Job).select('id', { count: 'exact', head: true }).eq('company', company),
     client().from(TABLE.Job).select('id', { count: 'exact', head: true }).eq('company', company).eq('status', 'active').eq('approval', 'approved'),
     client().from(TABLE.Job).select('vacancies').eq('company', company),
     client().from(TABLE.JobApplication).select('id', { count: 'exact', head: true }).eq('company', company),
     client().from(TABLE.JobApplication).select('id', { count: 'exact', head: true }).eq('company', company).in('status', ['shortlisted', 'interview']),
+    client().from(TABLE.InternshipApplication).select('id', { count: 'exact', head: true }).eq('company', company).in('status', ['shortlisted', 'interview']),
     client().from(TABLE.JobApplication).select('id', { count: 'exact', head: true }).eq('company', company).eq('status', 'selected'),
+    client().from(TABLE.InternshipApplication).select('id', { count: 'exact', head: true }).eq('company', company).eq('status', 'selected'),
     client().from(TABLE.Internship).select('id', { count: 'exact', head: true }).eq('company', company).eq('status', 'active'),
     client().from(TABLE.TrainingProgram).select('id', { count: 'exact', head: true }).eq('company', company),
     client().from(TABLE.CampusDrive).select('id', { count: 'exact', head: true }).eq('company', company),
     client().from(TABLE.InternshipApplication).select('id', { count: 'exact', head: true }).eq('company', company)
   ]);
-  const results = [jobs, activeJobs, vacancyRows, apps, shortlisted, selected, internships, training, drives, internshipApps];
+  const results = [jobs, activeJobs, vacancyRows, apps, shortlisted, internshipShortlisted, selected, internshipSelected, internships, training, drives, internshipApps];
   results.forEach(result => { if (result.error) unwrap(result); });
   res.json({ stats: { totalVacancies: (vacancyRows.data || []).reduce((sum, row) => sum + Number(row.vacancies || 0), 0),
     totalJobPosts: jobs.count || 0, activeJobPostings: activeJobs.count || 0, totalApplications: (apps.count || 0) + (internshipApps.count || 0),
-    shortlisted: shortlisted.count || 0, selected: selected.count || 0, activeInternships: internships.count || 0,
+    shortlisted: (shortlisted.count || 0) + (internshipShortlisted.count || 0),
+    selected: (selected.count || 0) + (internshipSelected.count || 0), activeInternships: internships.count || 0,
     trainingPrograms: training.count || 0, campusDrives: drives.count || 0 }, verification: req.company.verification });
 });
 
@@ -62,8 +67,8 @@ exports.applications = asyncHandler(async (req, res) => {
   if (req.query.status) query = query.eq('status', req.query.status);
   const items = unwrap(await query);
   const [applicants, refs] = await Promise.all([
-    getRows(TABLE.User, 'id', [...new Set(items.map(item => item.applicant))]),
-    getRows(type === 'internship' ? TABLE.Internship : TABLE.Job, 'id', [...new Set(items.map(item => item[referenceColumn(type)]))])
+    getRows(TABLE.User, 'id', [...new Set(items.map(item => item.applicant))], 'id,name,email,phone,skills,resume'),
+    getRows(type === 'internship' ? TABLE.Internship : TABLE.Job, 'id', [...new Set(items.map(item => item[referenceColumn(type)]))], 'id,title')
   ]);
   const userMap = new Map(applicants.map(item => [item.id, item]));
   const refMap = new Map(refs.map(item => [item.id, item]));
@@ -115,7 +120,7 @@ exports.scheduleInterview = asyncHandler(async (req, res) => {
 });
 exports.interviews = asyncHandler(async (req, res) => {
   const items = unwrap(await client().from(TABLE.Interview).select('*').eq('company', req.company._id).order('scheduledAt', { ascending: false }));
-  const candidates = await getRows(TABLE.User, 'id', [...new Set(items.map(item => item.candidate))]);
+  const candidates = await getRows(TABLE.User, 'id', [...new Set(items.map(item => item.candidate))], 'id,name,email');
   const names = new Map(candidates.map(user => [user.id, user]));
   res.json({ items: items.map(item => ({ _id: item.id, title: item.title, candidate: names.get(item.candidate) && names.get(item.candidate).name,
     email: names.get(item.candidate) && names.get(item.candidate).email, scheduledAt: item.scheduledAt, mode: item.mode, location: item.location })) });
@@ -135,8 +140,8 @@ exports.trainingRegistrations = asyncHandler(async (req, res) => {
   const programs = unwrap(await client().from(TABLE.TrainingProgram).select('id').eq('company', req.company._id));
   const regs = programs.length ? unwrap(await client().from(TABLE.TrainingRegistration).select('*').in('program', programs.map(row => row.id)).order('createdAt', { ascending: false })) : [];
   const [students, fullPrograms] = await Promise.all([
-    getRows(TABLE.User, 'id', [...new Set(regs.map(reg => reg.student))]),
-    getRows(TABLE.TrainingProgram, 'id', [...new Set(regs.map(reg => reg.program))])
+    getRows(TABLE.User, 'id', [...new Set(regs.map(reg => reg.student))], 'id,name,email,phone'),
+    getRows(TABLE.TrainingProgram, 'id', [...new Set(regs.map(reg => reg.program))], 'id,title')
   ]);
   const studentMap = new Map(students.map(row => [row.id, row])), programMap = new Map(fullPrograms.map(row => [row.id, row]));
   res.json({ items: regs.map(reg => ({ _id: reg.id, student: studentMap.get(reg.student)?.name, email: studentMap.get(reg.student)?.email,

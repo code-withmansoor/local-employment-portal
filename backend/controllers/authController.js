@@ -88,7 +88,6 @@ exports.forgotPassword = asyncHandler(async (req, res) => {
     const resetTokenHash = crypto.createHash('sha256').update(token).digest('hex');
     await update(TABLE.User, user._id, { resetTokenHash, resetTokenExpires: new Date(Date.now() + 30 * 60 * 1000).toISOString() });
     const link = `${req.protocol}://${req.get('host')}/reset-password.html?token=${token}`;
-    console.log('PASSWORD RESET LINK for', user.email, '->', link);
     if (!isProd) out.devResetLink = link;
   }
   res.json(out);
