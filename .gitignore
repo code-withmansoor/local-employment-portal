@@ -1,5 +1,6 @@
 node_modules/
 .env
+public/
 backend/uploads/resumes/*
 backend/uploads/logos/*
 !backend/uploads/resumes/.gitkeep
